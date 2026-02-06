@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Connection Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+        #result { margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>API Connection Test</h1>
+    
+    <div>
+        <h3>Register Test User</h3>
+        <input type="text" id="username" placeholder="Username" value="testfarmer2">
+        <input type="text" id="aadhar" placeholder="Aadhaar" value="987654321098">
+        <input type="password" id="password" placeholder="Password" value="test123">
+        <button onclick="testRegister()">Register</button>
+    </div>
+
+    <div>
+        <h3>Login</h3>
+        <input type="text" id="loginUsername" placeholder="Username" value="testfarmer2">
+        <input type="password" id="loginPassword" placeholder="Password" value="test123">
+        <button onclick="testLogin()">Login</button>
+    </div>
+
+    <div id="result"></div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        async function testRegister() {
+            const result = document.getElementById('result');
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        aadhar: document.getElementById('aadhar').value,
+                        password: document.getElementById('password').value,
+                        role: 'farmer'
+                    })
+                });
+                const data = await response.json();
+                result.innerHTML = `<div class="${response.ok ? 'success' : 'error'}">
+                    <strong>Register Response:</strong><br>
+                    ${JSON.stringify(data, null, 2)}
+                </div>`;
+            } catch (err) {
+                result.innerHTML = `<div class="error">Error: ${err.message}</div>`;
+            }
+        }
+
+        async function testLogin() {
+            const result = document.getElementById('result');
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('loginUsername').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                const data = await response.json();
+                result.innerHTML = `<div class="${response.ok ? 'success' : 'error'}">
+                    <strong>Login Response:</strong><br>
+                    ${JSON.stringify(data, null, 2)}
+                </div>`;
+            } catch (err) {
+                result.innerHTML = `<div class="error">Error: ${err.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

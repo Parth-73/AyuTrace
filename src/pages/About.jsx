@@ -33,7 +33,18 @@ const About = () => {
           <h2 style={styles.sectionTitle}>Why Choose AyuTrace?</h2>
           <div style={styles.featuresGrid}>
             {features.map((feature, idx) => (
-              <div key={idx} style={styles.featureCard}>
+              <div 
+                key={idx} 
+                style={styles.featureCard}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-8px)'
+                  e.currentTarget.style.boxShadow = '0 12px 24px rgba(0,0,0,0.15)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)'
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.08)'
+                }}
+              >
                 <feature.icon size={40} color="#2e7d32" />
                 <h3 style={styles.featureTitle}>{feature.title}</h3>
                 <p style={styles.featureText}>{feature.description}</p>
@@ -87,15 +98,17 @@ const styles = {
   },
   featuresGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
     gap: '2rem',
   },
   featureCard: {
     background: 'white',
     padding: '2rem',
-    borderRadius: '8px',
+    borderRadius: '12px',
     boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
     textAlign: 'center',
+    transition: 'all 0.3s ease',
+    cursor: 'pointer',
   },
   featureTitle: {
     fontSize: '1.3rem',

@@ -1,0 +1,374 @@
+/* Cyberpunk Theme - Grid Background */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --cyber-primary: #00ff41;
+  --cyber-secondary: #00d9ff;
+  --cyber-accent: #ff00ff;
+  --cyber-warning: #ffff00;
+  --cyber-danger: #ff0055;
+  --cyber-dark: #0a0e27;
+  --cyber-darker: #050814;
+  --cyber-grid: #1a1f3a;
+}
+
+* {
+  font-family: 'Rajdhani', sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, .cyber-title {
+  font-family: 'Orbitron', sans-serif !important;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+body {
+  background: var(--cyber-darker);
+  color: var(--cyber-primary);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Animated Grid Background */
+.cyber-grid-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background: 
+    linear-gradient(90deg, transparent 0%, var(--cyber-grid) 50%, transparent 100%),
+    linear-gradient(0deg, transparent 0%, var(--cyber-grid) 50%, transparent 100%);
+  background-size: 50px 50px;
+  background-position: 0 0, 0 0;
+  animation: gridMove 20s linear infinite;
+}
+
+.cyber-grid-bg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%, transparent 0%, var(--cyber-darker) 100%);
+}
+
+.cyber-grid-bg::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    linear-gradient(90deg, var(--cyber-primary) 1px, transparent 1px),
+    linear-gradient(0deg, var(--cyber-primary) 1px, transparent 1px);
+  background-size: 50px 50px;
+  opacity: 0.1;
+  animation: gridPulse 4s ease-in-out infinite;
+}
+
+@keyframes gridMove {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+  100% {
+    background-position: 50px 50px, 50px 50px;
+  }
+}
+
+@keyframes gridPulse {
+  0%, 100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* Neon Glow Effects */
+.neon-text {
+  color: var(--cyber-primary);
+  text-shadow: 
+    0 0 5px var(--cyber-primary),
+    0 0 10px var(--cyber-primary),
+    0 0 20px var(--cyber-primary),
+    0 0 40px var(--cyber-primary);
+}
+
+.neon-border {
+  border: 2px solid var(--cyber-primary);
+  box-shadow: 
+    0 0 5px var(--cyber-primary),
+    0 0 10px var(--cyber-primary),
+    inset 0 0 5px var(--cyber-primary),
+    inset 0 0 10px var(--cyber-primary);
+}
+
+.neon-box {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid var(--cyber-primary);
+  box-shadow: 
+    0 0 10px var(--cyber-primary),
+    0 0 20px rgba(0, 255, 65, 0.5),
+    inset 0 0 10px rgba(0, 255, 65, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.neon-box-secondary {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid var(--cyber-secondary);
+  box-shadow: 
+    0 0 10px var(--cyber-secondary),
+    0 0 20px rgba(0, 217, 255, 0.5),
+    inset 0 0 10px rgba(0, 217, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.neon-box-accent {
+  background: rgba(10, 14, 39, 0.8);
+  border: 2px solid var(--cyber-accent);
+  box-shadow: 
+    0 0 10px var(--cyber-accent),
+    0 0 20px rgba(255, 0, 255, 0.5),
+    inset 0 0 10px rgba(255, 0, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+/* Glitch Effect */
+.glitch {
+  position: relative;
+  animation: glitch 3s infinite;
+}
+
+@keyframes glitch {
+  0%, 90%, 100% {
+    transform: translate(0);
+  }
+  92% {
+    transform: translate(-2px, 2px);
+  }
+  94% {
+    transform: translate(2px, -2px);
+  }
+  96% {
+    transform: translate(-2px, -2px);
+  }
+  98% {
+    transform: translate(2px, 2px);
+  }
+}
+
+/* Scan Line Effect */
+.scanline {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyber-primary), transparent);
+  animation: scan 3s linear infinite;
+  z-index: 10;
+  pointer-events: none;
+}
+
+@keyframes scan {
+  0% {
+    top: 0;
+  }
+  100% {
+    top: 100%;
+  }
+}
+
+/* Cyber Button */
+.cyber-button {
+  position: relative;
+  padding: 12px 30px;
+  background: transparent;
+  border: 2px solid var(--cyber-primary);
+  color: var(--cyber-primary);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cyber-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: var(--cyber-primary);
+  transition: left 0.3s ease;
+  z-index: -1;
+}
+
+.cyber-button:hover {
+  color: var(--cyber-darker);
+  box-shadow: 
+    0 0 20px var(--cyber-primary),
+    0 0 40px var(--cyber-primary);
+}
+
+.cyber-button:hover::before {
+  left: 0;
+}
+
+/* Hologram Effect */
+.hologram {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 255, 65, 0.1) 0%,
+    rgba(0, 217, 255, 0.1) 50%,
+    rgba(255, 0, 255, 0.1) 100%
+  );
+  animation: hologramShift 3s ease-in-out infinite;
+}
+
+@keyframes hologramShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Data Stream Effect */
+.data-stream {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.05;
+}
+
+/* Pulse Animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Cyber Card */
+.cyber-card {
+  background: rgba(10, 14, 39, 0.9);
+  border: 1px solid var(--cyber-primary);
+  border-radius: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.cyber-card::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, var(--cyber-primary), var(--cyber-secondary), var(--cyber-accent));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cyber-card:hover::before {
+  opacity: 0.3;
+}
+
+/* Terminal Text */
+.terminal-text {
+  font-family: 'Courier New', monospace;
+  color: var(--cyber-primary);
+  text-shadow: 0 0 5px var(--cyber-primary);
+}
+
+/* Hexagon Clip Path */
+.hexagon {
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+/* Mobile Optimizations */
+@media (max-width: 768px) {
+  .cyber-grid-bg {
+    animation: none;
+    opacity: 0.5;
+  }
+  
+  .cyber-grid-bg::after {
+    animation: none;
+    opacity: 0.05;
+  }
+  
+  .glitch {
+    animation: none;
+  }
+  
+  .scanline::before {
+    display: none;
+  }
+  
+  .hologram {
+    animation: none;
+  }
+  
+  h1, h2, h3, h4, h5, h6, .cyber-title {
+    letter-spacing: 1px;
+  }
+  
+  .cyber-button {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+  }
+}
+
+/* Accessibility Improvements */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .cyber-grid-bg {
+    animation: none;
+  }
+}
+
+/* Performance Optimization */
+.cyber-grid-bg,
+.cyber-grid-bg::before,
+.cyber-grid-bg::after {
+  will-change: background-position, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}

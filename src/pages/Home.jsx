@@ -55,22 +55,30 @@ const Home = () => {
                 }}
                 onClick={() => navigate(stakeholder.path)}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-12px)'
+                  e.currentTarget.style.transform = 'translateY(-10px) scale(1.02)'
                   e.currentTarget.style.boxShadow = '0 20px 40px rgba(0,0,0,0.15)'
+                  const icon = e.currentTarget.querySelector('[data-icon]')
+                  if (icon) icon.style.transform = 'scale(1.1) rotate(5deg)'
+                  const arrow = e.currentTarget.querySelector('[data-arrow]')
+                  if (arrow) arrow.style.transform = 'translateX(8px)'
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)'
+                  e.currentTarget.style.transform = 'translateY(0) scale(1)'
                   e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.08)'
+                  const icon = e.currentTarget.querySelector('[data-icon]')
+                  if (icon) icon.style.transform = 'scale(1) rotate(0deg)'
+                  const arrow = e.currentTarget.querySelector('[data-arrow]')
+                  if (arrow) arrow.style.transform = 'translateX(0)'
                 }}
               >
-                <div style={{...styles.iconWrapper, background: stakeholder.gradient}}>
-                  <stakeholder.icon size={32} color="white" />
+                <div style={{...styles.iconWrapper, background: stakeholder.gradient}} data-icon>
+                  <stakeholder.icon size={36} color="white" strokeWidth={2.5} />
                 </div>
                 <h3 style={styles.cardTitle}>{stakeholder.title}</h3>
                 <p style={styles.cardDescription}>
                   {stakeholder.desc}
                 </p>
-                <div style={{...styles.cardArrow, color: stakeholder.color}}>→</div>
+                <div style={{...styles.cardArrow, color: stakeholder.color}} data-arrow>→</div>
               </div>
             ))}
           </div>
@@ -204,14 +212,16 @@ const styles = {
   },
   cardGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-    gap: 'clamp(1rem, 3vw, 2rem)',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+    gap: '2rem',
     padding: '0 1rem',
+    maxWidth: '1400px',
+    margin: '0 auto',
   },
   card: {
     background: 'white',
-    padding: '2.5rem 2rem',
-    borderRadius: '20px',
+    padding: '2.5rem 1.5rem',
+    borderRadius: '16px',
     boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
     textAlign: 'center',
     cursor: 'pointer',
@@ -219,34 +229,48 @@ const styles = {
     position: 'relative',
     overflow: 'hidden',
     animation: 'fadeIn 0.6s ease-out',
-    border: '1px solid rgba(0,0,0,0.05)',
+    border: '2px solid rgba(0,0,0,0.05)',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: '280px',
   },
   iconWrapper: {
-    width: '80px',
-    height: '80px',
-    borderRadius: '20px',
+    width: '72px',
+    height: '72px',
+    borderRadius: '16px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    margin: '0 auto 1.5rem',
-    boxShadow: '0 8px 16px rgba(0,0,0,0.1)',
+    margin: '0 auto 1.25rem',
+    boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
+    transition: 'transform 0.3s ease',
   },
   cardTitle: {
-    fontSize: '1.5rem',
+    fontSize: '1.35rem',
     fontWeight: '700',
-    margin: '0 0 0.8rem',
+    margin: '0 0 0.75rem',
     color: '#1a1a1a',
+    minHeight: '40px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cardDescription: {
     color: '#666',
     fontSize: '0.95rem',
     lineHeight: '1.6',
     marginBottom: '1rem',
+    flex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    minHeight: '48px',
   },
   cardArrow: {
-    fontSize: '1.5rem',
+    fontSize: '1.8rem',
     fontWeight: 'bold',
-    marginTop: '1rem',
+    marginTop: 'auto',
     transition: 'transform 0.3s ease',
   },
 }

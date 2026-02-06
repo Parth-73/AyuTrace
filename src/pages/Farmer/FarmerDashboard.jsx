@@ -1,22 +1,104 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Sprout, Package, Truck, CheckCircle, Plus, Search, Download } from 'lucide-react'
+import { blockchainAPI, authAPI } from '../../services/api'
+import { useNavigate } from 'react-router-dom'
 
 const FarmerDashboard = () => {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('overview')
   const [searchTerm, setSearchTerm] = useState('')
+  const [batches, setBatches] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [herbForm, setHerbForm] = useState({
+    herbName: '',
+    herbType: '',
+    weight: '',
+    description: '',
+    latitude: '',
+    longitude: ''
+  })
+
+  useEffect(() => {
+    const user = authAPI.getCurrentUser()
+    if (!user || user.role !== 'farmer') {
+      navigate('/farmer/login')
+    }
+    loadBatches()
+  }, [])
+
+  const loadBatches = async () => {
+    try {
+      const response = await blockchainAPI.getAllBatches()
+      setBatches(response.batches)
+    } catch (err) {
+      console.error('Failed to load batches:', err)
+    }
+  }
 
   const stats = [
-    { label: 'Total Herbs', value: '245', icon: Sprout, color: '#8bc34a' },
-    { label: 'In Processing', value: '32', icon: Package, color: '#ff9800' },
-    { label: 'Export Ready', value: '18', icon: Truck, color: '#2196f3' },
-    { label: 'Blockchain Verified', value: '195', icon: CheckCircle, color: '#4caf50' },
+    { label: 'Total Herbs', value: batches.length.toString(), icon: Sprout, color: '#8bc34a' },
+    { label: 'In Processing', value: '0', icon: Package, color: '#ff9800' },
+    { label: 'Export Ready', value: '0', icon: Truck, color: '#2196f3' },
+    { label: 'Blockchain Verified', value: batches.length.toString(), icon: CheckCircle, color: '#4caf50' },
   ]
 
-  const myHerbs = [
-    { id: 1, name: 'Ashwagandha', type: 'Root', weight: '50kg', status: 'Verified', date: '2025-11-25' },
-    { id: 2, name: 'Tulsi', type: 'Leaf', weight: '30kg', status: 'Processing', date: '2025-11-28' },
-    { id: 3, name: 'Turmeric', type: 'Rhizome', weight: '75kg', status: 'Verified', date: '2025-11-20' },
-  ]
+  const handleRegisterHerb = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+
+    try {
+      const batchId = `BB_${new Date().toISOString().split('T')[0].replace(/-/g, '')}_${Math.floor(Math.random() * 1000)}`
+      
+      const blockData = {
+        batch_id: batchId,
+        step: 'plantation',
+        latitude: parseFloat(herbForm.latitude) || 28.6139,
+        longitude: parseFloat(herbForm.longitude) || 77.2090,
+        details: {
+          herb: herbForm.herbName,
+          type: herbForm.herbType,
+          weight: herbForm.weight,
+          description: herbForm.description
+        }
+      }
+
+      const response = await blockchainAPI.addBlock(blockData)
+      
+      // Show success with QR code
+      if (response.qrCode) {
+        const qrWindow = window.open('', 'QR Code', 'width=400,height=500')
+        qrWindow.document.write(`
+          <html>
+            <head><title>QR Code - ${batchId}</title></head>
+            <body style="text-align:center; padding:20px; font-family:Arial;">
+              <h2>Herb Registered Successfully!</h2>
+              <p><strong>Batch ID:</strong> ${batchId}</p>
+              <img src="${response.qrCode}" alt="QR Code" style="max-width:300px;"/>
+              <p>Scan this QR code to verify the product</p>
+              <button onclick="window.print()" style="padding:10px 20px; margin:10px; cursor:pointer;">Print</button>
+              <button onclick="window.close()" style="padding:10px 20px; margin:10px; cursor:pointer;">Close</button>
+            </body>
+          </html>
+        `)
+      } else {
+        alert(`Herb registered successfully! Batch ID: ${batchId}`)
+      }
+      
+      setHerbForm({ herbName: '', herbType: '', weight: '', description: '', latitude: '', longitude: '' })
+      await loadBatches() // Wait for batches to reload
+      
+      // Show success message
+      setTimeout(() => {
+        setActiveTab('overview') // Switch to overview tab to see the new herb
+      }, 100)
+    } catch (err) {
+      setError(err.message || 'Failed to register herb')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div style={styles.container}>
@@ -73,79 +155,112 @@ const FarmerDashboard = () => {
 
           <div style={styles.table}>
             <div style={styles.tableHeader}>
-              <div>Herb Name</div>
-              <div>Type</div>
-              <div>Weight</div>
-              <div>Status</div>
+              <div>Batch ID</div>
               <div>Date</div>
+              <div>Status</div>
             </div>
-            {myHerbs.map((herb) => (
-              <div key={herb.id} style={styles.tableRow}>
-                <div>{herb.name}</div>
-                <div>{herb.type}</div>
-                <div>{herb.weight}</div>
-                <div>
-                  <span style={{...styles.badge, background: herb.status === 'Verified' ? '#4caf50' : '#ff9800'}}>
-                    {herb.status}
-                  </span>
+            {batches.length === 0 ? (
+              <div style={styles.tableRow}>
+                <div style={{gridColumn: '1 / -1', textAlign: 'center', color: '#666'}}>
+                  No herbs registered yet. Click "Register New Herb" to add one.
                 </div>
-                <div>{herb.date}</div>
               </div>
-            ))}
+            ) : (
+              batches.map((batch, idx) => (
+                <div key={idx} style={styles.tableRow}>
+                  <div>{batch.batch_id}</div>
+                  <div>{new Date(batch.created_at).toLocaleDateString()}</div>
+                  <div>
+                    <span style={{...styles.badge, background: '#4caf50'}}>
+                      Verified
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}
 
       {activeTab === 'register' && (
         <div style={styles.content}>
-          <form style={styles.form}>
+          {error && <div style={styles.error}>{error}</div>}
+          <form onSubmit={handleRegisterHerb} style={styles.form}>
             <div style={styles.formGrid}>
               <div style={styles.inputGroup}>
                 <label style={styles.label}>Herb Name</label>
-                <input type="text" style={styles.input} placeholder="e.g., Ashwagandha" />
+                <input 
+                  type="text" 
+                  style={styles.input} 
+                  placeholder="e.g., Ashwagandha"
+                  value={herbForm.herbName}
+                  onChange={(e) => setHerbForm({...herbForm, herbName: e.target.value})}
+                  required
+                />
               </div>
               <div style={styles.inputGroup}>
                 <label style={styles.label}>Herb Type</label>
-                <select style={styles.input}>
-                  <option>Select type</option>
-                  <option>Root</option>
-                  <option>Leaf</option>
-                  <option>Seed</option>
-                  <option>Rhizome</option>
+                <select 
+                  style={styles.input}
+                  value={herbForm.herbType}
+                  onChange={(e) => setHerbForm({...herbForm, herbType: e.target.value})}
+                  required
+                >
+                  <option value="">Select type</option>
+                  <option value="Root">Root</option>
+                  <option value="Leaf">Leaf</option>
+                  <option value="Seed">Seed</option>
+                  <option value="Rhizome">Rhizome</option>
                 </select>
               </div>
               <div style={styles.inputGroup}>
                 <label style={styles.label}>Weight (kg)</label>
-                <input type="number" style={styles.input} placeholder="Enter weight" />
+                <input 
+                  type="number" 
+                  style={styles.input} 
+                  placeholder="Enter weight"
+                  value={herbForm.weight}
+                  onChange={(e) => setHerbForm({...herbForm, weight: e.target.value})}
+                  required
+                />
               </div>
               <div style={styles.inputGroup}>
-                <label style={styles.label}>Processing Center</label>
-                <select style={styles.input}>
-                  <option>Select center</option>
-                  <option>Center A - Jaipur</option>
-                  <option>Center B - Delhi</option>
-                </select>
+                <label style={styles.label}>Latitude</label>
+                <input 
+                  type="number" 
+                  step="any"
+                  style={styles.input} 
+                  placeholder="e.g., 28.6139"
+                  value={herbForm.latitude}
+                  onChange={(e) => setHerbForm({...herbForm, latitude: e.target.value})}
+                />
+              </div>
+              <div style={styles.inputGroup}>
+                <label style={styles.label}>Longitude</label>
+                <input 
+                  type="number" 
+                  step="any"
+                  style={styles.input} 
+                  placeholder="e.g., 77.2090"
+                  value={herbForm.longitude}
+                  onChange={(e) => setHerbForm({...herbForm, longitude: e.target.value})}
+                />
               </div>
             </div>
 
             <div style={styles.inputGroup}>
               <label style={styles.label}>Description</label>
-              <textarea style={{...styles.input, minHeight: '80px'}} placeholder="Enter herb description"></textarea>
+              <textarea 
+                style={{...styles.input, minHeight: '80px'}} 
+                placeholder="Enter herb description"
+                value={herbForm.description}
+                onChange={(e) => setHerbForm({...herbForm, description: e.target.value})}
+              ></textarea>
             </div>
 
-            <div style={styles.inputGroup}>
-              <label style={styles.label}>Upload Herb Image</label>
-              <input type="file" style={styles.input} accept="image/*" />
-            </div>
-
-            <div style={styles.inputGroup}>
-              <label style={styles.label}>Location</label>
-              <input type="text" style={styles.input} placeholder="Click to select location on map" />
-            </div>
-
-            <button type="submit" style={styles.submitBtn}>
+            <button type="submit" style={styles.submitBtn} disabled={loading}>
               <Plus size={20} />
-              Register Herb on Blockchain
+              {loading ? 'Registering...' : 'Register Herb on Blockchain'}
             </button>
           </form>
         </div>
@@ -327,6 +442,15 @@ const styles = {
     fontSize: '1.1rem',
     fontWeight: '600',
     cursor: 'pointer',
+    border: 'none',
+  },
+  error: {
+    padding: '0.8rem',
+    background: '#ffebee',
+    color: '#c62828',
+    borderRadius: '6px',
+    marginBottom: '1rem',
+    fontSize: '0.9rem',
   },
 }
 

@@ -90,8 +90,8 @@ const styles = {
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-    gap: 'clamp(1.5rem, 3vw, 2rem)',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
+    gap: 'clamp(1.5rem, 3vw, 2.5rem)',
     marginBottom: '2rem',
   },
   section: {
@@ -136,6 +136,9 @@ const styles = {
     border: '1px solid #444',
     background: '#2a2a2a',
     color: 'white',
+    fontSize: '0.95rem',
+    width: '100%',
+    boxSizing: 'border-box',
   },
   textarea: {
     padding: '0.6rem',
@@ -144,6 +147,9 @@ const styles = {
     background: '#2a2a2a',
     color: 'white',
     resize: 'vertical',
+    fontSize: '0.95rem',
+    width: '100%',
+    boxSizing: 'border-box',
   },
   button: {
     padding: '0.7rem',
@@ -152,6 +158,10 @@ const styles = {
     borderRadius: '4px',
     fontWeight: '600',
     transition: 'background 0.3s',
+    border: 'none',
+    cursor: 'pointer',
+    fontSize: '0.95rem',
+    width: '100%',
   },
   social: {
     textAlign: 'center',

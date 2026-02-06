@@ -5,14 +5,25 @@ import { Menu, X, Leaf, QrCode, Scan } from 'lucide-react'
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
   const navigate = useNavigate()
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20)
     }
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768)
+      if (window.innerWidth > 768) {
+        setIsOpen(false)
+      }
+    }
     window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('resize', handleResize)
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleResize)
+    }
   }, [])
 
   return (
@@ -42,9 +53,10 @@ const Header = () => {
         <button 
           style={{
             ...styles.menuButton,
-            display: window.innerWidth <= 768 ? 'block' : 'none'
+            display: isMobile ? 'block' : 'none'
           }} 
           onClick={() => setIsOpen(!isOpen)}
+          aria-label="Toggle menu"
         >
           {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -52,20 +64,30 @@ const Header = () => {
         <div style={styles.rightSection}>
           <button 
             style={styles.scanButton}
-            onClick={() => navigate('/scan')}
+            onClick={() => {
+              navigate('/scan')
+              setIsOpen(false)
+            }}
             title="Scan QR Code"
+            aria-label="Scan QR Code"
           >
             <QrCode size={20} />
-            <span style={styles.scanText}>Scan</span>
+            <span style={{...styles.scanText, display: isMobile ? 'none' : 'inline'}}>Scan</span>
           </button>
 
           <nav style={{
             ...styles.nav,
-            ...(isOpen && window.innerWidth <= 768 ? styles.navOpen : {}),
-            display: window.innerWidth <= 768 ? (isOpen ? 'flex' : 'none') : 'flex'
+            ...(isOpen && isMobile ? styles.navOpen : {}),
+            display: isMobile ? (isOpen ? 'flex' : 'none') : 'flex'
           }}>
             <Link to="/" style={styles.navLink} onClick={() => setIsOpen(false)}>
               <span style={styles.navLinkText}>Home</span>
+            </Link>
+            <Link to="/consumer" style={styles.navLink} onClick={() => setIsOpen(false)}>
+              <span style={styles.navLinkText}>Verify Products</span>
+            </Link>
+            <Link to="/supply-chain" style={styles.navLink} onClick={() => setIsOpen(false)}>
+              <span style={styles.navLinkText}>Supply Chain</span>
             </Link>
             <Link to="/about" style={styles.navLink} onClick={() => setIsOpen(false)}>
               <span style={styles.navLinkText}>About</span>
@@ -161,6 +183,7 @@ const styles = {
   navLinkText: {
     position: 'relative',
     zIndex: 1,
+    transition: 'color 0.3s ease',
   },
   rightSection: {
     display: 'flex',
@@ -183,10 +206,23 @@ const styles = {
     backdropFilter: 'blur(10px)',
   },
   scanText: {
-    '@media (max-width: 480px)': {
-      display: 'none',
-    },
+    whiteSpace: 'nowrap',
   },
+}
+
+// Add hover effects
+if (typeof document !== 'undefined') {
+  const style = document.createElement('style')
+  style.textContent = `
+    a[style*="navLink"]:hover span {
+      color: #a5d6a7 !important;
+    }
+    button[style*="scanButton"]:hover {
+      background: rgba(255,255,255,0.3) !important;
+      transform: translateY(-2px);
+    }
+  `
+  document.head.appendChild(style)
 }
 
 export default Header
