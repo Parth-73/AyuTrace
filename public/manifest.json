@@ -2,8 +2,8 @@
   "name": "AyuTrace - Blockchain Traceability for Ayurvedic Herbs",
   "short_name": "AyuTrace",
   "description": "Blockchain-Powered Traceability for Ayurvedic Herbs. Track herbs from farm to consumer.",
-  "start_url": "/ayutrace/",
-  "scope": "/ayutrace/",
+  "start_url": "/AyuTrace/",
+  "scope": "/AyuTrace/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2e7d32",
@@ -11,25 +11,25 @@
   "categories": ["health", "business", "productivity"],
   "icons": [
     {
-      "src": "/ayutrace/icon.svg",
+      "src": "/AyuTrace/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/ayutrace/icon-192.png",
+      "src": "/AyuTrace/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/ayutrace/icon-512.svg",
+      "src": "/AyuTrace/icon-512.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/ayutrace/icon-512.png",
+      "src": "/AyuTrace/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -37,7 +37,7 @@
   ],
   "screenshots": [
     {
-      "src": "/ayutrace/icon-512.png",
+      "src": "/AyuTrace/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ayutrace-v2';
+const CACHE_NAME = 'ayutrace-v3';
 const urlsToCache = [
-  '/ayutrace/',
-  '/ayutrace/index.html',
-  '/ayutrace/manifest.json',
-  '/ayutrace/icon.svg',
+  '/AyuTrace/',
+  '/AyuTrace/index.html',
+  '/AyuTrace/manifest.json',
+  '/AyuTrace/icon.svg',
 ];
 
 // Install event
